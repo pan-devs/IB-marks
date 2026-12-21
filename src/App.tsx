@@ -158,21 +158,31 @@ export default function App() {
               <GraduationCap size={28} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold tracking-wide text-[var(--brand)] uppercase">España · UNEDasiss · PAU/EBAU · PCE</p>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-1 leading-[1.1]">Calcula tu mejor nota<br className="hidden sm:block" /> <span className="text-[var(--brand)]">IB vs. PAU</span></h1>
-              <p className="mt-3 text-base sm:text-lg text-[var(--muted)] max-w-3xl">Compara tu <strong className="text-[var(--ink)]">nota de admisión sobre 14</strong> y quédate con la vía que más te convenga: solo PAU, solo IB, o IB + las 2 mejores materias extra. Orientativa y <strong className="text-[var(--ink)]">100% en tu navegador</strong>.</p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <button type="button" onClick={()=>setInputs(defaultInputs())} className="btn-primary">
-                  <Calculator size={16}/>Cargar ejemplo
-                </button>
-                <button type="button" onClick={clearAll} className="btn-glass">
-                  Limpiar notas
-                </button>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                <span className="pill-glass text-[var(--muted)]"><CheckCircle2 size={13} className="text-[var(--ok)]"/>Cálculo local</span>
-                <span className="pill-glass text-[var(--muted)]"><Scale size={13} className="text-[var(--brand)]"/>Sin mezclar vías</span>
-                <span className="pill-glass text-[var(--muted)]"><Info size={13} className="text-[var(--brand-2)]"/>Orientativa, no oficial</span>
+              <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold tracking-wide text-[var(--brand)] uppercase">España · UNEDasiss · PAU/EBAU · PCE</p>
+                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-1 leading-[1.1]">Calcula tu mejor nota<br className="hidden sm:block" /> <span className="text-[var(--brand)]">IB vs. PAU</span></h1>
+                  <p className="mt-3 text-base sm:text-lg text-[var(--muted)] max-w-3xl">Compara tu <strong className="text-[var(--ink)]">nota de admisión sobre 14</strong> y quédate con la vía que más te convenga: solo PAU, solo IB, o IB + las 2 mejores materias extra. Orientativa y <strong className="text-[var(--ink)]">100% en tu navegador</strong>.</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <button type="button" onClick={()=>setInputs(defaultInputs())} className="btn-primary">
+                      <Calculator size={16}/>Cargar ejemplo
+                    </button>
+                    <button type="button" onClick={clearAll} className="btn-glass">
+                      Limpiar notas
+                    </button>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2 text-xs">
+                    <span className="pill-glass text-[var(--muted)]"><CheckCircle2 size={13} className="text-[var(--ok)]"/>Cálculo local</span>
+                    <span className="pill-glass text-[var(--muted)]"><Scale size={13} className="text-[var(--brand)]"/>Sin mezclar vías</span>
+                    <span className="pill-glass text-[var(--muted)]"><Info size={13} className="text-[var(--brand-2)]"/>Orientativa, no oficial</span>
+                  </div>
+                </div>
+                <div className="lg:pt-8 shrink-0">
+                  <button type="button" onClick={() => document.getElementById('como-funciona')?.scrollIntoView({behavior:'smooth', block:'start'})} className="btn-glass">
+                    <BookOpen size={16}/>¿Cómo funciona?
+                  </button>
+                  <p className="text-xs text-[var(--muted)] mt-2 max-w-[220px]">Explicación sencilla, sin tecnicismos.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -248,25 +258,29 @@ export default function App() {
                 <p className="text-xs text-[var(--muted)] mb-3">Máx. 2 cuentan (las 2 mejores que ponderen). Si marcas “Troncal/modalidad de la fase obligatoria”, cuenta en Opción 1 pero se <strong>excluye de la Opción 3</strong> (y no genera tasa extra de admisión).</p>
                 <div className="space-y-3">
                   {inputs.pauSubjects.map((s, idx) => (
-                    <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
-                      <div className="sm:col-span-4">
+                    <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+                      <div className="sm:col-span-4 min-w-0">
                         <label className={labelCls}>Materia</label>
                         <input list="subject-catalog" className={inputCls} value={s.name} placeholder="Ej. Química" onChange={e=>updatePau(s.id,{name:e.target.value})} />
                       </div>
-                      <div className="sm:col-span-2">
+                      <div className="sm:col-span-2 min-w-0">
                         <label className={labelCls}>Nota (0–10)</label>
                         <NumInput ariaLabel={`Nota PAU ${idx+1}`} value={s.grade} onChange={v=>updatePau(s.id,{grade:v})} min={0} max={10} step={0.1} />
                       </div>
-                      <div className="sm:col-span-2">
+                      <div className="sm:col-span-2 min-w-0">
                         <label className={labelCls}>Ponderación</label>
-                        <GlassSegmented ariaLabel={`Ponderación PAU ${idx+1}`} value={s.weight} onChange={v=>updatePau(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
+                        <div className="pt-0.5">
+                          <GlassSegmented ariaLabel={`Ponderación PAU ${idx+1}`} value={s.weight} onChange={v=>updatePau(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
+                        </div>
                       </div>
-                      <div className="sm:col-span-3">
+                      <div className="sm:col-span-3 min-w-0">
                         <label className={labelCls}>¿Troncal de la obligatoria?</label>
-                        <GlassSegmented ariaLabel={`Troncal obligatoria ${idx+1}`} value={s.isObligatoryModality ? 'Sí':'No'} onChange={v=>updatePau(s.id,{isObligatoryModality:v==='Sí'})} options={[{value:'No',label:'No'},{value:'Sí',label:'Sí'}]} />
-                        <p className={helpCls}>{s.isObligatoryModality ? 'Cuenta en Opción 1, excluida de Opción 3.' : 'Materia de admisión (puede contar en O3).'}</p>
+                        <div className="pt-0.5">
+                          <GlassSegmented ariaLabel={`Troncal obligatoria ${idx+1}`} value={s.isObligatoryModality ? 'Sí':'No'} onChange={v=>updatePau(s.id,{isObligatoryModality:v==='Sí'})} options={[{value:'No',label:'No'},{value:'Sí',label:'Sí'}]} />
+                        </div>
+                        <p className="text-xs text-[var(--muted)] mt-2 leading-snug">{s.isObligatoryModality ? 'Cuenta en Opción 1, excluida de Opción 3.' : 'Admisión (puede contar en O3).'}</p>
                       </div>
-                      <div className="sm:col-span-1 flex sm:justify-end">
+                      <div className="sm:col-span-1 flex sm:justify-end sm:pt-7">
                         <button type="button" aria-label="Eliminar materia PAU" className="icon-btn" onClick={()=>setInputs(p=>({...p, pauSubjects:p.pauSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
                       </div>
                     </div>
@@ -366,20 +380,22 @@ export default function App() {
               </div>
               <div className="space-y-3">
                 {inputs.pceSubjects.map((s, idx) => (
-                  <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
-                    <div className="sm:col-span-6">
+                  <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+                    <div className="sm:col-span-6 min-w-0">
                       <label className={labelCls}>Materia PCE</label>
                       <input list="subject-catalog" className={inputCls} value={s.name} placeholder="Ej. Física" onChange={e=>updatePce(s.id,{name:e.target.value})} />
                     </div>
-                    <div className="sm:col-span-2">
+                    <div className="sm:col-span-2 min-w-0">
                       <label className={labelCls}>Nota (0–10)</label>
                       <NumInput ariaLabel={`Nota PCE ${idx+1}`} value={s.grade} onChange={v=>updatePce(s.id,{grade:v})} min={0} max={10} step={0.1} />
                     </div>
-                    <div className="sm:col-span-3">
+                    <div className="sm:col-span-3 min-w-0">
                       <label className={labelCls}>Ponderación</label>
-                      <GlassSegmented ariaLabel={`Ponderación PCE ${idx+1}`} value={s.weight} onChange={v=>updatePce(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
+                      <div className="pt-0.5">
+                        <GlassSegmented ariaLabel={`Ponderación PCE ${idx+1}`} value={s.weight} onChange={v=>updatePce(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
+                      </div>
                     </div>
-                    <div className="sm:col-span-1 flex sm:justify-end">
+                    <div className="sm:col-span-1 flex sm:justify-end sm:pt-7">
                       <button type="button" aria-label="Eliminar PCE" className="icon-btn" onClick={()=>setInputs(p=>({...p, pceSubjects:p.pceSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
                     </div>
                   </div>
@@ -460,6 +476,49 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        <section id="como-funciona" className="mt-10 scroll-mt-28">
+          <div className="glass rounded-2xl p-5 sm:p-7">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--brand)]">Guía rápida</p>
+            <h2 className="text-2xl sm:text-3xl font-bold mt-1">¿Cómo funciona esta calculadora?</h2>
+            <p className="mt-3 text-[var(--muted)] max-w-3xl">La idea es simple: pones tus notas y la web te enseña, de forma orientativa, <strong className="text-[var(--ink)]">qué vía te daría más nota de admisión</strong> (sobre 14). Todo se calcula en tu navegador: tus notas no se envían a ningún sitio.</p>
+
+            <div className="mt-6 grid md:grid-cols-3 gap-4">
+              <div className="glass-soft rounded-2xl p-4">
+                <p className="text-sm font-semibold text-[var(--ink)]">1. Tu nota de acceso</p>
+                <p className="text-sm text-[var(--muted)] mt-2">Es la base (hasta 10).<br/><span className="text-[var(--ink)]">PAU:</span> combina tu nota media de bachillerato y la fase obligatoria.<br/><span className="text-[var(--ink)]">IB:</span> se convierte tu media del IB a la escala española (fórmula oficial).</p>
+              </div>
+              <div className="glass-soft rounded-2xl p-4">
+                <p className="text-sm font-semibold text-[var(--ink)]">2. Tus puntos extra (hasta +4)</p>
+                <p className="text-sm text-[var(--muted)] mt-2">Puedes sumar hasta <strong className="text-[var(--ink)]">2 materias</strong> que te salgan bien. Cada una aporta según lo que pondere el grado: 0, 0,1 o 0,2 por punto (y solo si sacas al menos un 5).</p>
+              </div>
+              <div className="glass-soft rounded-2xl p-4">
+                <p className="text-sm font-semibold text-[var(--ink)]">3. Comparamos 3 caminos</p>
+                <p className="text-sm text-[var(--muted)] mt-2"><strong className="text-[var(--ink)]">Opción 1:</strong> solo PAU. <strong className="text-[var(--ink)]">Opción 2:</strong> solo IB. <strong className="text-[var(--ink)]">Opción 3:</strong> IB + tus 2 mejores materias extra (las que admita tu uni). Te marcamos la mejor.</p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid md:grid-cols-2 gap-4">
+              <div className="rounded-2xl p-4 bg-white/30 border border-white/60">
+                <p className="text-sm font-semibold text-[var(--ink)]">Qué debes saber (sin líos)</p>
+                <ul className="mt-2 text-sm text-[var(--muted)] space-y-1.5 list-disc pl-5">
+                  <li><strong className="text-[var(--ink)]">No se mezclan vías.</strong> PAU e IB son caminos distintos; puedes pedir plaza por ambos, pero la uni aplica la nota de la vía que corresponda.</li>
+                  <li><strong className="text-[var(--ink)]">Solo cuentan las 2 mejores.</strong> Aunque tengas más materias, el máximo extra es 4 puntos.</li>
+                  <li><strong className="text-[var(--ink)]">La misma materia no cuenta dos veces.</strong> Si aparece por dos sitios, usamos la que más te suma.</li>
+                  <li><strong className="text-[var(--ink)]">Depende de tu universidad/grado.</strong> Qué materias admiten y cuánto ponderan (0,1 o 0,2) lo decide cada estudio.</li>
+                </ul>
+              </div>
+              <div className="rounded-2xl p-4 bg-white/30 border border-white/60">
+                <p className="text-sm font-semibold text-[var(--ink)]">Sobre el coste y el resultado</p>
+                <ul className="mt-2 text-sm text-[var(--muted)] space-y-1.5 list-disc pl-5">
+                  <li><strong className="text-[var(--ink)]">Coste orientativo.</strong> Es una estimación. Algunas tasas cambian según comunidad/UNEDasiss y pueden estar “pendientes”.</li>
+                  <li><strong className="text-[var(--ink)]">Resultado orientativo.</strong> Te ayuda a comparar, pero la referencia final es siempre la oficial (UNEDasiss / tu CCAA / tu universidad).</li>
+                  <li><strong className="text-[var(--ink)]">Privacidad.</strong> Nada se guarda ni se envía: es solo una calculadora en tu navegador.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <footer className="mt-10 pt-6 border-t border-[var(--line)] text-sm text-[var(--muted)] space-y-3">
           <p><strong className="text-[var(--ink)]">Fuentes base (a verificar en la convocatoria oficial):</strong> RD 534/2024 y Orden EFD/550/2025 (BOE, conversión notas IB); UNEDasiss (acreditación, PCE, reconocimientos); guías de admisión UCM/CCAA. Fechas/plazos UNEDasiss 2027 consultados en web UNEDasiss (acreditación abre 4 feb, cierra 30 nov; PCE mayo/jun 16 mar–28 abr; exámenes 24–28 mayo; PCE sep 1–22 jul). <strong>Las tasas UNEDasiss/CCAA están pendientes de confirmación</strong> en esta herramienta.</p>
