@@ -10,10 +10,10 @@ const fade = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, tr
 function num(v: string): number | '' { if (v === '' || v === '-' || v === '.' || v === ',') return ''; const n = Number(v.replace(',', '.')); return Number.isFinite(n) ? n : ''; }
 function cls(...a: (string | false | undefined | null)[]) { return a.filter(Boolean).join(' '); }
 
-const inputCls = "w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2.5 text-[15px] text-[var(--ink)] shadow-sm transition focus:border-[var(--brand)] focus:ring-2 focus:ring-[#0f6a4f1a] min-w-0";
+const inputCls = "w-full rounded-xl border border-white/70 bg-white/70 backdrop-blur-sm px-3 py-2.5 text-[15px] text-[var(--ink)] shadow-sm transition focus:border-[var(--brand)] focus:ring-2 focus:ring-[#0f6a4f1a] min-w-0";
 const labelCls = "block text-sm font-medium text-[var(--ink)] mb-1";
 const helpCls = "text-xs text-[var(--muted)] mt-1";
-const cardCls = "rounded-2xl border border-[var(--line)] bg-white/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)]";
+const cardCls = "rounded-2xl glass";
 
 function Section({ id, icon, title, subtitle, children, defaultOpen=true }: { id?: string; icon: React.ReactNode; title: string; subtitle?: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -107,6 +107,17 @@ export default function App() {
   };
 
   const resetAll = () => { setInputs(defaultInputs()); setParams(structuredClone(DEFAULT_PARAMS)); };
+  const clearAll = () => {
+    setInputs({
+      hasIbDiploma: 'Sí', hasSpanishBachPau: 'No',
+      uniAcceptsIbRecognition: 'Sí', uniAcceptsPce: 'Sí', uniAcceptsPauAdmission: 'Sí',
+      bach1: '', bach2: '', nmbManual: '', pauObligatoria: '',
+      pauSubjects: [emptyPauSubject()],
+      ibSubjects: defaultInputs().ibSubjects.map(s=>({ ...s, name:'', grade:'', requestRecognition:false, weight:0 })),
+      corePoints: '',
+      pceSubjects: [emptyPceSubject()],
+    });
+  };
 
   const best = r.bestOptionIds;
 
@@ -120,27 +131,61 @@ export default function App() {
         </div>
       </div>
 
-      <header className="border-b border-[var(--line)] bg-gradient-to-b from-[#ecf6f2] to-[var(--paper)]">
+      <header className="border-b border-white/50 bg-transparent">
         <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10">
           <div className="flex items-start gap-4">
             <div className="hidden sm:flex h-14 w-14 rounded-2xl bg-[var(--brand)] text-white items-center justify-center shadow-sm shrink-0">
               <GraduationCap size={28} />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold tracking-wide text-[var(--brand)] uppercase">España · UNEDasiss · PAU/EBAU · PCE</p>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-1 leading-[1.1]">Calculadora óptima IB vs. PAU</h1>
-              <p className="mt-3 text-base sm:text-lg text-[var(--muted)] max-w-3xl">Compara tu mejor <strong className="text-[var(--ink)]">nota de admisión sobre 14</strong> según la vía que más te convenga: solo PAU, solo IB, o IB combinando las 2 mejores materias extra. Cálculo orientativo, <strong className="text-[var(--ink)]">100% en tu navegador</strong> (no se envía ningún dato).</p>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-1 leading-[1.1]">Calcula tu mejor nota<br className="hidden sm:block" /> <span className="text-[var(--brand)]">IB vs. PAU</span></h1>
+              <p className="mt-3 text-base sm:text-lg text-[var(--muted)] max-w-3xl">Compara tu <strong className="text-[var(--ink)]">nota de admisión sobre 14</strong> y quédate con la vía que más te convenga: solo PAU, solo IB, o IB + las 2 mejores materias extra. Orientativa y <strong className="text-[var(--ink)]">100% en tu navegador</strong>.</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <button type="button" onClick={()=>setInputs(defaultInputs())} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--brand)] text-white font-medium hover:brightness-95 shadow-sm">
+                  <Calculator size={16}/>Cargar ejemplo
+                </button>
+                <button type="button" onClick={clearAll} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-soft text-[var(--ink)] font-medium hover:bg-white/70">
+                  Limpiar notas
+                </button>
+              </div>
               <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white border border-[var(--line)] px-3 py-1 text-[var(--muted)]"><CheckCircle2 size={13} className="text-[var(--ok)]"/>Lógica portada del Excel v2</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white border border-[var(--line)] px-3 py-1 text-[var(--muted)]"><Scale size={13} className="text-[var(--brand)]"/>Sin mezclar vías</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white border border-[var(--line)] px-3 py-1 text-[var(--muted)]"><Info size={13} className="text-[var(--brand-2)]"/>Orientativa, no oficial</span>
+                <span className="inline-flex items-center gap-1 rounded-full glass-soft px-3 py-1 text-[var(--muted)]"><CheckCircle2 size={13} className="text-[var(--ok)]"/>Cálculo local</span>
+                <span className="inline-flex items-center gap-1 rounded-full glass-soft px-3 py-1 text-[var(--muted)]"><Scale size={13} className="text-[var(--brand)]"/>Sin mezclar vías</span>
+                <span className="inline-flex items-center gap-1 rounded-full glass-soft px-3 py-1 text-[var(--muted)]"><Info size={13} className="text-[var(--brand-2)]"/>Orientativa, no oficial</span>
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+      {/* Sticky live score bar */}
+      <div className="sticky top-2 z-30 max-w-7xl mx-auto px-4 mt-[-1rem] mb-2">
+        <div className="glass-strong rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-wide text-[var(--muted)] font-semibold">Tu mejor nota (en vivo)</p>
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-2xl sm:text-3xl font-bold text-[var(--ink)]">{r.bestGrade !== null ? formatNum(r.bestGrade) : '—'}</span>
+              <span className="text-sm text-[var(--muted)]">/ 14</span>
+              {r.bestGrade !== null && (
+                <span className="text-xs sm:text-sm font-medium text-[var(--brand)] truncate">
+                  {r.isTie ? `Empate: ${r.bestOptionIds.map(id=>'Opción '+id).join(' + ')}` : (r.options.find(o=>o.id===r.bestOptionIds[0])?.name.replace('Opción ','Op. ') ?? '')}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button type="button" onClick={copySummary} className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--brand)] text-white text-sm font-medium hover:brightness-95">
+              <Copy size={15}/>{copied ? 'Copiado' : 'Copiar'}
+            </button>
+            <a href="#resultado" className="inline-flex items-center gap-1 px-3 py-2 rounded-xl glass-soft text-sm font-medium text-[var(--ink)] hover:bg-white/70">
+              Ver detalle
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <main className="max-w-7xl mx-auto px-4 py-4 sm:py-6">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
           {/* LEFT: form */}
           <div className="space-y-5 min-w-0">
@@ -356,7 +401,7 @@ export default function App() {
             </div>
 
             {/* Mobile result summary (visible on small screens above fold of right column) */}
-            <div className="lg:hidden">
+            <div className="lg:hidden" id="resultado">
               <ResultPanel r={r} best={best} />
             </div>
           </div>
