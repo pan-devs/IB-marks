@@ -44,26 +44,45 @@ function Field({ label, help, children, className }: { label: string; help?: str
 function NumInput({ value, onChange, min, max, step=0.1, placeholder, ariaLabel }: { value: number | ''; onChange: (v:number|'')=>void; min:number; max:number; step?:number; placeholder?:string; ariaLabel: string }) {
   return <input aria-label={ariaLabel} className={inputCls} inputMode="decimal" type="number" min={min} max={max} step={step} value={value} placeholder={placeholder} onChange={e=>onChange(num(e.target.value))} />;
 }
-function Toggle({ value, onChange, label }: { value: YesNo; onChange: (v:YesNo)=>void; label: string }) {
+function GlassSegmented<T extends string|number>({ value, onChange, options, ariaLabel, size='md' }: { value: T; onChange:(v:T)=>void; options: {value:T; label:string}[]; ariaLabel:string; size?:'sm'|'md' }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-2">
-      <span className="text-sm text-[var(--ink)]">{label}</span>
-      <div className="flex rounded-xl border border-white/70 bg-white/40 backdrop-blur-sm overflow-hidden shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
-        {(['Sí','No'] as YesNo[]).map(opt => (
-          <button key={opt} type="button" onClick={()=>onChange(opt)}
-            className={cls("px-3 py-2 text-sm font-medium transition-all duration-150 min-w-[48px] active:scale-[0.97]", value===opt ? "bg-[var(--brand)] text-white shadow-sm" : "text-[var(--muted)] hover:bg-white/70")}
-            aria-pressed={value===opt}>{opt}</button>
-        ))}
-      </div>
+    <div aria-label={ariaLabel} role="radiogroup" className={cls("glass-segmented", size==='sm' && "glass-segmented-sm")}>
+      {options.map((opt) => {
+        const active = String(value) === String(opt.value);
+        return (
+          <button
+            key={String(opt.value)}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onChange(opt.value)}
+            className={cls("glass-segmented-btn", active && "is-active")}
+          >
+            {active && <motion.span layoutId={`seg-${ariaLabel}`} className="glass-segmented-pill" transition={{ type: 'spring', stiffness: 500, damping: 38, mass: 0.7 }} />}
+            <span className="relative z-[1]">{opt.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
+
+function Toggle({ value, onChange, label }: { value: YesNo; onChange: (v:YesNo)=>void; label: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-2">
+      <span className="text-sm text-[var(--ink)] pr-2">{label}</span>
+      <GlassSegmented
+        ariaLabel={label}
+        value={value}
+        onChange={(v)=>onChange(v as YesNo)}
+        options={[{value:'Sí', label:'Sí'}, {value:'No', label:'No'}]}
+      />
+    </div>
+  );
+}
+
 function Select<T extends string|number>({ value, onChange, options, ariaLabel }: { value: T; onChange:(v:T)=>void; options: {value:T; label:string}[]; ariaLabel:string }) {
-  return <select aria-label={ariaLabel} className={inputCls} value={String(value)} onChange={e=>{
-    const raw = e.target.value;
-    const found = options.find(o=>String(o.value)===raw);
-    if (found) onChange(found.value);
-  }}>{options.map(o=><option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}</select>;
+  return <GlassSegmented ariaLabel={ariaLabel} value={value} onChange={onChange} options={options} size={options.length > 2 ? 'sm' : 'md'} />;
 }
 
 export default function App() {
@@ -108,7 +127,6 @@ export default function App() {
     catch { const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); setCopied(true); setTimeout(()=>setCopied(false), 1800); }
   };
 
-  const resetAll = () => { setInputs(defaultInputs()); setParams(structuredClone(DEFAULT_PARAMS)); };
   const clearAll = () => {
     setInputs({
       hasIbDiploma: 'Sí', hasSpanishBachPau: 'No',
@@ -241,11 +259,12 @@ export default function App() {
                       </div>
                       <div className="sm:col-span-2">
                         <label className={labelCls}>Ponderación</label>
-                        <Select ariaLabel={`Ponderación PAU ${idx+1}`} value={s.weight} onChange={v=>updatePau(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
+                        <GlassSegmented ariaLabel={`Ponderación PAU ${idx+1}`} value={s.weight} onChange={v=>updatePau(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
                       </div>
                       <div className="sm:col-span-3">
                         <label className={labelCls}>¿Troncal de la obligatoria?</label>
-                        <Select ariaLabel={`Troncal obligatoria ${idx+1}`} value={s.isObligatoryModality ? 'Sí':'No'} onChange={v=>updatePau(s.id,{isObligatoryModality:v==='Sí'})} options={[{value:'No',label:'No (admisión)'},{value:'Sí',label:'Sí (obligatoria)'}]} />
+                        <GlassSegmented ariaLabel={`Troncal obligatoria ${idx+1}`} value={s.isObligatoryModality ? 'Sí':'No'} onChange={v=>updatePau(s.id,{isObligatoryModality:v==='Sí'})} options={[{value:'No',label:'No'},{value:'Sí',label:'Sí'}]} />
+                        <p className={helpCls}>{s.isObligatoryModality ? 'Cuenta en Opción 1, excluida de Opción 3.' : 'Materia de admisión (puede contar en O3).'}</p>
                       </div>
                       <div className="sm:col-span-1 flex sm:justify-end">
                         <button type="button" aria-label="Eliminar materia PAU" className="icon-btn" onClick={()=>setInputs(p=>({...p, pauSubjects:p.pauSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
@@ -270,7 +289,7 @@ export default function App() {
                       <div className="grid grid-cols-2 gap-2">
                         <div>
                           <label className={labelCls}>Nivel</label>
-                          <Select ariaLabel={`Nivel IB ${idx+1}`} value={s.level} onChange={v=>updateIb(s.id,{level:v as any})} options={[{value:'HL',label:'HL'},{value:'SL',label:'SL'}]} />
+                          <GlassSegmented ariaLabel={`Nivel IB ${idx+1} móvil`} value={s.level} onChange={v=>updateIb(s.id,{level:v as any})} options={[{value:'HL',label:'HL'},{value:'SL',label:'SL'}]} />
                         </div>
                         <div>
                           <label className={labelCls}>Nota (1–7)</label>
@@ -280,11 +299,11 @@ export default function App() {
                       <div className="grid grid-cols-2 gap-2">
                         <div>
                           <label className={labelCls}>¿Reconocida UNED?</label>
-                          <Select ariaLabel={`Reconocida ${idx+1}`} value={s.requestRecognition ? 'Sí':'No'} onChange={v=>updateIb(s.id,{requestRecognition:v==='Sí'})} options={[{value:'Sí',label:'Sí'},{value:'No',label:'No'}]} />
+                          <GlassSegmented ariaLabel={`Reconocida ${idx+1} móvil`} value={s.requestRecognition ? 'Sí':'No'} onChange={v=>updateIb(s.id,{requestRecognition:v==='Sí'})} options={[{value:'Sí',label:'Sí'},{value:'No',label:'No'}]} />
                         </div>
                         <div>
                           <label className={labelCls}>Ponderación</label>
-                          <Select ariaLabel={`Ponderación IB ${idx+1}`} value={s.weight} onChange={v=>updateIb(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
+                          <GlassSegmented ariaLabel={`Ponderación IB ${idx+1} móvil`} value={s.weight} onChange={v=>updateIb(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
                         </div>
                       </div>
                     </div>
@@ -307,10 +326,10 @@ export default function App() {
                     {inputs.ibSubjects.map((s, idx) => (
                       <tr key={s.id} className="bg-[#fbfdfc]">
                         <td className="px-2 py-1.5"><input list="subject-catalog" className={inputCls} value={s.name} placeholder={`Materia ${idx+1}`} onChange={e=>updateIb(s.id,{name:e.target.value})} /></td>
-                        <td className="px-2 py-1.5"><Select ariaLabel={`Nivel IB ${idx+1}`} value={s.level} onChange={v=>updateIb(s.id,{level:v as any})} options={[{value:'HL',label:'HL'},{value:'SL',label:'SL'}]} /></td>
+                        <td className="px-2 py-1.5"><GlassSegmented ariaLabel={`Nivel IB ${idx+1}`} value={s.level} onChange={v=>updateIb(s.id,{level:v as any})} options={[{value:'HL',label:'HL'},{value:'SL',label:'SL'}]} size="sm" /></td>
                         <td className="px-2 py-1.5"><NumInput ariaLabel={`Nota IB ${idx+1}`} value={s.grade} onChange={v=>updateIb(s.id,{grade:v})} min={1} max={7} step={1} /></td>
-                        <td className="px-2 py-1.5"><Select ariaLabel={`Reconocida ${idx+1}`} value={s.requestRecognition ? 'Sí':'No'} onChange={v=>updateIb(s.id,{requestRecognition:v==='Sí'})} options={[{value:'Sí',label:'Sí'},{value:'No',label:'No'}]} /></td>
-                        <td className="px-2 py-1.5"><Select ariaLabel={`Ponderación IB ${idx+1}`} value={s.weight} onChange={v=>updateIb(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} /></td>
+                        <td className="px-2 py-1.5"><GlassSegmented ariaLabel={`Reconocida ${idx+1}`} value={s.requestRecognition ? 'Sí':'No'} onChange={v=>updateIb(s.id,{requestRecognition:v==='Sí'})} options={[{value:'Sí',label:'Sí'},{value:'No',label:'No'}]} size="sm" /></td>
+                        <td className="px-2 py-1.5"><GlassSegmented ariaLabel={`Ponderación IB ${idx+1}`} value={s.weight} onChange={v=>updateIb(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} size="sm" /></td>
                       </tr>
                     ))}
                   </tbody>
@@ -358,7 +377,7 @@ export default function App() {
                     </div>
                     <div className="sm:col-span-3">
                       <label className={labelCls}>Ponderación</label>
-                      <Select ariaLabel={`Ponderación PCE ${idx+1}`} value={s.weight} onChange={v=>updatePce(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
+                      <GlassSegmented ariaLabel={`Ponderación PCE ${idx+1}`} value={s.weight} onChange={v=>updatePce(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
                     </div>
                     <div className="sm:col-span-1 flex sm:justify-end">
                       <button type="button" aria-label="Eliminar PCE" className="icon-btn" onClick={()=>setInputs(p=>({...p, pceSubjects:p.pceSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
@@ -396,9 +415,6 @@ export default function App() {
             <div className="flex flex-wrap gap-3">
               <button type="button" onClick={copySummary} className="btn-primary">
                 <Copy size={16}/>{copied ? '¡Copiado!' : 'Copiar resumen / checklist'}
-              </button>
-              <button type="button" onClick={resetAll} className="btn-glass">
-                Restablecer ejemplo
               </button>
             </div>
 
