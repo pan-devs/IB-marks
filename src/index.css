@@ -88,13 +88,13 @@ input, select, button, textarea { font: inherit; }
 }
 .glass-sticky {
   position: relative;
-  background: linear-gradient(135deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.14) 100%);
-  border: 1px solid rgba(255,255,255,0.50);
+  background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.10) 100%);
+  border: 1px solid rgba(255,255,255,0.48);
   box-shadow:
     0 10px 40px rgba(20,50,40,0.10),
     0 2px 6px rgba(20,40,30,0.04),
-    inset 0 1px 0 rgba(255,255,255,0.85),
-    inset 0 0 0 1px rgba(255,255,255,0.16);
+    inset 0 1px 0 rgba(255,255,255,0.82),
+    inset 0 0 0 1px rgba(255,255,255,0.14);
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
 }
@@ -102,13 +102,11 @@ input, select, button, textarea { font: inherit; }
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%);
   pointer-events: none;
   z-index: 0;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
 }
 .glass-sticky::before, .glass-strong::before {
   content: "";
@@ -212,17 +210,17 @@ select.input-glass { cursor: pointer; }
 /* Mobile/perf fallback: keep translucent look even when blur is flaky on sticky */
 @media (max-width: 768px) {
   .glass-sticky {
-    background: linear-gradient(135deg, rgba(252,255,253,0.78) 0%, rgba(236,248,243,0.62) 100%);
+    background: linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.12) 100%);
     box-shadow:
       0 10px 40px rgba(20,50,40,0.10),
       0 2px 6px rgba(20,40,30,0.04),
-      inset 0 1px 0 rgba(255,255,255,0.95),
-      inset 0 0 0 1px rgba(255,255,255,0.22);
+      inset 0 1px 0 rgba(255,255,255,0.88),
+      inset 0 0 0 1px rgba(255,255,255,0.18);
   }
   .glass-sticky-blur {
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
-    background: linear-gradient(135deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%);
   }
 }
 /* Fallback when backdrop-filter unsupported */
