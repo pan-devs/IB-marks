@@ -189,7 +189,7 @@ export default function App() {
       </header>
 
       {/* Sticky live score bar */}
-      <div className="sticky top-2 z-30 max-w-7xl mx-auto px-4 mt-4 mb-2">
+      <div className="sticky top-2 z-30 max-w-7xl mx-auto px-4 mt-4 mb-2" style={{ isolation: 'isolate' }}>
         <div className="glass-sticky rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-wide text-[var(--muted)] font-semibold">Tu mejor nota (en vivo)</p>
