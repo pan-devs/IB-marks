@@ -162,7 +162,7 @@ export default function App() {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold tracking-wide text-[var(--brand)] uppercase">España · UNEDasiss · PAU/EBAU · PCE</p>
                   <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-1 leading-[1.1]">Calcula tu mejor nota<br className="hidden sm:block" /> <span className="text-[var(--brand)]">IB vs. PAU</span></h1>
-                  <p className="mt-3 text-base sm:text-lg text-[var(--muted)] max-w-3xl">Compara tu <strong className="text-[var(--ink)]">nota de admisión sobre 14</strong> y quédate con la vía que más te convenga: solo PAU, solo IB, o IB + las 2 mejores materias extra. Orientativa y <strong className="text-[var(--ink)]">100% en tu navegador</strong>.</p>
+                  <p className="mt-3 text-base sm:text-lg text-[var(--muted)] max-w-3xl">Compara tu <strong className="text-[var(--ink)]">nota de admisión sobre 14</strong> y quédate con la vía que más te convenga: solo PAU, solo IB, o IB + las 2 mejores materias extra de la fase de admisión (PAU voluntaria, PCE o reconocidas). Orientativa y <strong className="text-[var(--ink)]">100% en tu navegador</strong>.</p>
                   <div className="mt-5 flex flex-wrap gap-2">
                     <button type="button" onClick={()=>setInputs(defaultInputs())} className="btn-primary">
                       <Calculator size={16}/>Cargar ejemplo
@@ -181,7 +181,6 @@ export default function App() {
                   <button type="button" onClick={() => document.getElementById('como-funciona')?.scrollIntoView({behavior:'smooth', block:'start'})} className="btn-glass">
                     <BookOpen size={16}/>¿Cómo funciona?
                   </button>
-                  <p className="text-xs text-[var(--muted)] mt-2 max-w-[220px]">Explicación sencilla, sin tecnicismos.</p>
                 </div>
               </div>
             </div>
@@ -258,29 +257,29 @@ export default function App() {
                 <p className="text-xs text-[var(--muted)] mb-3">Máx. 2 cuentan (las 2 mejores que ponderen). Si marcas “Troncal/modalidad de la fase obligatoria”, cuenta en Opción 1 pero se <strong>excluye de la Opción 3</strong> (y no genera tasa extra de admisión).</p>
                 <div className="space-y-3">
                   {inputs.pauSubjects.map((s, idx) => (
-                    <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
-                      <div className="sm:col-span-4 min-w-0">
+                    <div key={s.id} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3 items-start p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+                      <div className="sm:col-span-2 xl:col-span-3 min-w-0">
                         <label className={labelCls}>Materia</label>
                         <input list="subject-catalog" className={inputCls} value={s.name} placeholder="Ej. Química" onChange={e=>updatePau(s.id,{name:e.target.value})} />
                       </div>
-                      <div className="sm:col-span-2 min-w-0">
+                      <div className="sm:col-span-1 xl:col-span-2 min-w-0">
                         <label className={labelCls}>Nota (0–10)</label>
                         <NumInput ariaLabel={`Nota PAU ${idx+1}`} value={s.grade} onChange={v=>updatePau(s.id,{grade:v})} min={0} max={10} step={0.1} />
                       </div>
-                      <div className="sm:col-span-2 min-w-0">
+                      <div className="sm:col-span-1 xl:col-span-3 min-w-0">
                         <label className={labelCls}>Ponderación</label>
                         <div className="pt-0.5">
                           <GlassSegmented ariaLabel={`Ponderación PAU ${idx+1}`} value={s.weight} onChange={v=>updatePau(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
                         </div>
                       </div>
-                      <div className="sm:col-span-3 min-w-0">
+                      <div className="sm:col-span-1 xl:col-span-3 min-w-0">
                         <label className={labelCls}>¿Troncal de la obligatoria?</label>
                         <div className="pt-0.5">
                           <GlassSegmented ariaLabel={`Troncal obligatoria ${idx+1}`} value={s.isObligatoryModality ? 'Sí':'No'} onChange={v=>updatePau(s.id,{isObligatoryModality:v==='Sí'})} options={[{value:'No',label:'No'},{value:'Sí',label:'Sí'}]} />
                         </div>
                         <p className="text-xs text-[var(--muted)] mt-2 leading-snug">{s.isObligatoryModality ? 'Cuenta en Opción 1, excluida de Opción 3.' : 'Admisión (puede contar en O3).'}</p>
                       </div>
-                      <div className="sm:col-span-1 flex sm:justify-end sm:pt-7">
+                      <div className="sm:col-span-1 xl:col-span-1 flex xl:justify-end xl:pt-7 items-end">
                         <button type="button" aria-label="Eliminar materia PAU" className="icon-btn" onClick={()=>setInputs(p=>({...p, pauSubjects:p.pauSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
                       </div>
                     </div>
@@ -380,22 +379,22 @@ export default function App() {
               </div>
               <div className="space-y-3">
                 {inputs.pceSubjects.map((s, idx) => (
-                  <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
-                    <div className="sm:col-span-6 min-w-0">
+                  <div key={s.id} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3 items-start p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+                    <div className="sm:col-span-2 xl:col-span-5 min-w-0">
                       <label className={labelCls}>Materia PCE</label>
                       <input list="subject-catalog" className={inputCls} value={s.name} placeholder="Ej. Física" onChange={e=>updatePce(s.id,{name:e.target.value})} />
                     </div>
-                    <div className="sm:col-span-2 min-w-0">
+                    <div className="sm:col-span-1 xl:col-span-2 min-w-0">
                       <label className={labelCls}>Nota (0–10)</label>
                       <NumInput ariaLabel={`Nota PCE ${idx+1}`} value={s.grade} onChange={v=>updatePce(s.id,{grade:v})} min={0} max={10} step={0.1} />
                     </div>
-                    <div className="sm:col-span-3 min-w-0">
+                    <div className="sm:col-span-1 xl:col-span-4 min-w-0">
                       <label className={labelCls}>Ponderación</label>
                       <div className="pt-0.5">
                         <GlassSegmented ariaLabel={`Ponderación PCE ${idx+1}`} value={s.weight} onChange={v=>updatePce(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
                       </div>
                     </div>
-                    <div className="sm:col-span-1 flex sm:justify-end sm:pt-7">
+                    <div className="sm:col-span-2 xl:col-span-1 flex xl:justify-end xl:pt-7 items-end">
                       <button type="button" aria-label="Eliminar PCE" className="icon-btn" onClick={()=>setInputs(p=>({...p, pceSubjects:p.pceSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
                     </div>
                   </div>
@@ -494,7 +493,7 @@ export default function App() {
               </div>
               <div className="glass-soft rounded-2xl p-4">
                 <p className="text-sm font-semibold text-[var(--ink)]">3. Comparamos 3 caminos</p>
-                <p className="text-sm text-[var(--muted)] mt-2"><strong className="text-[var(--ink)]">Opción 1:</strong> solo PAU. <strong className="text-[var(--ink)]">Opción 2:</strong> solo IB. <strong className="text-[var(--ink)]">Opción 3:</strong> IB + tus 2 mejores materias extra (las que admita tu uni). Te marcamos la mejor.</p>
+                <p className="text-sm text-[var(--muted)] mt-2"><strong className="text-[var(--ink)]">Opción 1:</strong> solo PAU. <strong className="text-[var(--ink)]">Opción 2:</strong> solo IB. <strong className="text-[var(--ink)]">Opción 3:</strong> IB + tus 2 mejores materias extra de la fase de admisión (voluntaria de PAU, PCE o reconocidas), las que admita tu uni. Te marcamos la mejor.</p>
               </div>
             </div>
 
