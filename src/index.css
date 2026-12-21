@@ -88,9 +88,7 @@ input, select, button, textarea { font: inherit; }
 }
 .glass-sticky {
   position: relative;
-  background: linear-gradient(135deg, rgba(255,255,255,0.40) 0%, rgba(255,255,255,0.18) 100%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.14) 100%);
   border: 1px solid rgba(255,255,255,0.50);
   box-shadow:
     0 10px 40px rgba(20,50,40,0.10),
@@ -99,7 +97,15 @@ input, select, button, textarea { font: inherit; }
     inset 0 0 0 1px rgba(255,255,255,0.16);
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
-  will-change: transform;
+}
+.glass-sticky-blur {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(20px) saturate(165%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%);
+  pointer-events: none;
 }
 .glass-sticky::before, .glass-strong::before {
   content: "";
@@ -203,7 +209,9 @@ select.input-glass { cursor: pointer; }
 /* Mobile/perf fallback: keep translucent look even when blur is flaky on sticky */
 @media (max-width: 768px) {
   .glass-sticky {
-    background: linear-gradient(135deg, rgba(248,255,252,0.72) 0%, rgba(236,248,243,0.56) 100%);
+    background: linear-gradient(135deg, rgba(248,255,252,0.74) 0%, rgba(236,248,243,0.58) 100%);
+  }
+  .glass-sticky-blur {
     -webkit-backdrop-filter: blur(14px) saturate(140%);
     backdrop-filter: blur(14px) saturate(140%);
   }
@@ -216,6 +224,7 @@ select.input-glass { cursor: pointer; }
     -webkit-backdrop-filter: none;
   }
   .glass-sticky { background: rgba(246, 251, 249, 0.88); }
+  .glass-sticky-blur { display: none; }
 }
 
 /* iOS-like liquid glass segmented control */
