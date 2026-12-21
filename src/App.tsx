@@ -18,18 +18,20 @@ const cardCls = "rounded-2xl glass";
 function Section({ id, icon, title, subtitle, children, defaultOpen=true }: { id?: string; icon: React.ReactNode; title: string; subtitle?: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section id={id} className={cardCls + " overflow-hidden"}>
-      <button type="button" onClick={() => setOpen(o=>!o)} className="w-full flex items-start gap-3 p-4 sm:p-5 text-left hover:bg-white/30 transition-colors duration-150 active:bg-white/40">
+    <section id={id} className={cardCls + " overflow-hidden transition-shadow duration-200 " + (open ? "shadow-[0_10px_30px_rgba(30,60,50,0.10),inset_0_1px_0_rgba(255,255,255,0.95)]" : "")}>
+      <button type="button" onClick={() => setOpen(o=>!o)} className="w-full flex items-start gap-3 p-4 sm:p-5 text-left hover:bg-white/25 transition-all duration-200 active:bg-white/35">
         <div className="mt-0.5 shrink-0 text-[var(--brand)]">{icon}</div>
         <div className="flex-1 min-w-0">
           <h2 className="text-lg sm:text-xl font-semibold leading-tight">{title}</h2>
           {subtitle && <p className="text-sm text-[var(--muted)] mt-1">{subtitle}</p>}
         </div>
-        <ChevronDown className={cls("shrink-0 text-[var(--muted)] transition-transform mt-1", open && "rotate-180")} size={20} />
+        <div className={cls("shrink-0 mt-0.5 rounded-full p-1.5 transition-all duration-200", open ? "bg-white/45 rotate-180" : "bg-white/25")}>
+          <ChevronDown className="text-[var(--muted)]" size={18} />
+        </div>
       </button>
       <AnimatePresence initial={false}>
-        {open && <motion.div initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} transition={{duration:0.22}} className="overflow-hidden">
-          <div className="px-4 sm:px-5 pb-5 pt-0 border-t border-[var(--line)]">{children}</div>
+        {open && <motion.div initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} transition={{duration:0.26, ease:[0.22,1,0.36,1]}} className="overflow-hidden">
+          <div className="px-4 sm:px-5 pb-5 pt-4 border-t border-white/50 bg-[linear-gradient(180deg,rgba(255,255,255,0.28),rgba(255,255,255,0.10))]">{children}</div>
         </motion.div>}
       </AnimatePresence>
     </section>
@@ -161,7 +163,7 @@ export default function App() {
 
       {/* Sticky live score bar */}
       <div className="sticky top-2 z-30 max-w-7xl mx-auto px-4 mt-4 mb-2">
-        <div className="glass-strong rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <div className="glass-sticky rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-wide text-[var(--muted)] font-semibold">Tu mejor nota (en vivo)</p>
             <div className="flex items-baseline gap-2 flex-wrap">
