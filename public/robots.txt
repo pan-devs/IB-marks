@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pan-devs.github.io/IB-marks/sitemap.xml
