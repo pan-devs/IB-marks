@@ -154,8 +154,8 @@ export default function App() {
       <header className="border-b border-white/50 bg-transparent">
         <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10">
           <div className="flex items-start gap-4">
-            <div className="hidden sm:flex h-14 w-14 rounded-2xl bg-[var(--brand)] text-white items-center justify-center shadow-sm shrink-0">
-              <GraduationCap size={28} />
+            <div className="hidden sm:flex h-14 w-14 rounded-2xl overflow-hidden shadow-sm shrink-0 border border-white/70 bg-white/60">
+              <img src="./cas-logo-256.png" alt="Logo CAS" className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
