@@ -10,7 +10,7 @@ const fade = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, tr
 function num(v: string): number | '' { if (v === '' || v === '-' || v === '.' || v === ',') return ''; const n = Number(v.replace(',', '.')); return Number.isFinite(n) ? n : ''; }
 function cls(...a: (string | false | undefined | null)[]) { return a.filter(Boolean).join(' '); }
 
-const inputCls = "w-full rounded-xl border border-white/70 bg-white/70 backdrop-blur-sm px-3 py-2.5 text-[15px] text-[var(--ink)] shadow-sm transition focus:border-[var(--brand)] focus:ring-2 focus:ring-[#0f6a4f1a] min-w-0";
+const inputCls = "input-glass";
 const labelCls = "block text-sm font-medium text-[var(--ink)] mb-1";
 const helpCls = "text-xs text-[var(--muted)] mt-1";
 const cardCls = "rounded-2xl glass";
@@ -19,7 +19,7 @@ function Section({ id, icon, title, subtitle, children, defaultOpen=true }: { id
   const [open, setOpen] = useState(defaultOpen);
   return (
     <section id={id} className={cardCls + " overflow-hidden"}>
-      <button type="button" onClick={() => setOpen(o=>!o)} className="w-full flex items-start gap-3 p-4 sm:p-5 text-left hover:bg-[#f8fbfa] transition">
+      <button type="button" onClick={() => setOpen(o=>!o)} className="w-full flex items-start gap-3 p-4 sm:p-5 text-left hover:bg-white/30 transition-colors duration-150 active:bg-white/40">
         <div className="mt-0.5 shrink-0 text-[var(--brand)]">{icon}</div>
         <div className="flex-1 min-w-0">
           <h2 className="text-lg sm:text-xl font-semibold leading-tight">{title}</h2>
@@ -46,10 +46,10 @@ function Toggle({ value, onChange, label }: { value: YesNo; onChange: (v:YesNo)=
   return (
     <div className="flex items-center justify-between gap-3 py-2">
       <span className="text-sm text-[var(--ink)]">{label}</span>
-      <div className="flex rounded-lg border border-[var(--line)] overflow-hidden shrink-0">
+      <div className="flex rounded-xl border border-white/70 bg-white/40 backdrop-blur-sm overflow-hidden shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
         {(['Sí','No'] as YesNo[]).map(opt => (
           <button key={opt} type="button" onClick={()=>onChange(opt)}
-            className={cls("px-3 py-1.5 text-sm font-medium transition min-w-[44px]", value===opt ? "bg-[var(--brand)] text-white" : "bg-white text-[var(--muted)] hover:bg-[#f3f7f5]")}
+            className={cls("px-3 py-2 text-sm font-medium transition-all duration-150 min-w-[48px] active:scale-[0.97]", value===opt ? "bg-[var(--brand)] text-white shadow-sm" : "text-[var(--muted)] hover:bg-white/70")}
             aria-pressed={value===opt}>{opt}</button>
         ))}
       </div>
@@ -124,9 +124,9 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       {/* Top banner */}
-      <div className="bg-[#fff8e7] border-b border-[#f0dfad] text-[#7a4b00]">
-        <div className="max-w-7xl mx-auto px-4 py-2.5 text-sm flex gap-2 items-start">
-          <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+      <div className="max-w-7xl mx-auto px-4 pt-3">
+        <div className="glass-soft rounded-2xl px-4 py-2.5 text-sm flex gap-2 items-start text-[#6a4308] border border-amber-200/50 bg-[linear-gradient(135deg,rgba(255,248,225,0.78),rgba(255,255,255,0.45))]">
+          <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" />
           <p><strong>Datos vigentes para el curso 2026/2027 (admisión 2027/2028, orientativo).</strong> Normativa base: RD 534/2024 y Orden EFD/550/2025. Si cambian normativas, tablas de conversión o tasas, abre un issue/PR en el repositorio de GitHub.</p>
         </div>
       </div>
@@ -142,17 +142,17 @@ export default function App() {
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-1 leading-[1.1]">Calcula tu mejor nota<br className="hidden sm:block" /> <span className="text-[var(--brand)]">IB vs. PAU</span></h1>
               <p className="mt-3 text-base sm:text-lg text-[var(--muted)] max-w-3xl">Compara tu <strong className="text-[var(--ink)]">nota de admisión sobre 14</strong> y quédate con la vía que más te convenga: solo PAU, solo IB, o IB + las 2 mejores materias extra. Orientativa y <strong className="text-[var(--ink)]">100% en tu navegador</strong>.</p>
               <div className="mt-5 flex flex-wrap gap-2">
-                <button type="button" onClick={()=>setInputs(defaultInputs())} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--brand)] text-white font-medium hover:brightness-95 shadow-sm">
+                <button type="button" onClick={()=>setInputs(defaultInputs())} className="btn-primary">
                   <Calculator size={16}/>Cargar ejemplo
                 </button>
-                <button type="button" onClick={clearAll} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl glass-soft text-[var(--ink)] font-medium hover:bg-white/70">
+                <button type="button" onClick={clearAll} className="btn-glass">
                   Limpiar notas
                 </button>
               </div>
               <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 rounded-full glass-soft px-3 py-1 text-[var(--muted)]"><CheckCircle2 size={13} className="text-[var(--ok)]"/>Cálculo local</span>
-                <span className="inline-flex items-center gap-1 rounded-full glass-soft px-3 py-1 text-[var(--muted)]"><Scale size={13} className="text-[var(--brand)]"/>Sin mezclar vías</span>
-                <span className="inline-flex items-center gap-1 rounded-full glass-soft px-3 py-1 text-[var(--muted)]"><Info size={13} className="text-[var(--brand-2)]"/>Orientativa, no oficial</span>
+                <span className="pill-glass text-[var(--muted)]"><CheckCircle2 size={13} className="text-[var(--ok)]"/>Cálculo local</span>
+                <span className="pill-glass text-[var(--muted)]"><Scale size={13} className="text-[var(--brand)]"/>Sin mezclar vías</span>
+                <span className="pill-glass text-[var(--muted)]"><Info size={13} className="text-[var(--brand-2)]"/>Orientativa, no oficial</span>
               </div>
             </div>
           </div>
@@ -160,12 +160,12 @@ export default function App() {
       </header>
 
       {/* Sticky live score bar */}
-      <div className="sticky top-2 z-30 max-w-7xl mx-auto px-4 mt-[-1rem] mb-2">
+      <div className="sticky top-2 z-30 max-w-7xl mx-auto px-4 mt-4 mb-2">
         <div className="glass-strong rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-wide text-[var(--muted)] font-semibold">Tu mejor nota (en vivo)</p>
             <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-2xl sm:text-3xl font-bold text-[var(--ink)]">{r.bestGrade !== null ? formatNum(r.bestGrade) : '—'}</span>
+              <span className="text-2xl sm:text-3xl font-bold text-[var(--ink)] tabular-nums">{r.bestGrade !== null ? formatNum(r.bestGrade) : '—'}</span>
               <span className="text-sm text-[var(--muted)]">/ 14</span>
               {r.bestGrade !== null && (
                 <span className="text-xs sm:text-sm font-medium text-[var(--brand)] truncate">
@@ -175,12 +175,12 @@ export default function App() {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <button type="button" onClick={copySummary} className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--brand)] text-white text-sm font-medium hover:brightness-95">
+            <button type="button" onClick={copySummary} className="hidden sm:inline-flex btn-primary !py-2 !px-3 !text-sm">
               <Copy size={15}/>{copied ? 'Copiado' : 'Copiar'}
             </button>
-            <a href="#resultado" className="inline-flex items-center gap-1 px-3 py-2 rounded-xl glass-soft text-sm font-medium text-[var(--ink)] hover:bg-white/70">
+            <button type="button" onClick={() => { const el = Array.from(document.querySelectorAll('[data-result-panel]')).find(n => (n as HTMLElement).offsetParent !== null) as HTMLElement | undefined; el?.scrollIntoView({behavior:'smooth', block:'start'}); }} className="btn-glass !py-2 !px-3 !text-sm">
               Ver detalle
-            </a>
+            </button>
           </div>
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function App() {
                   <Toggle label="Materias de la fase de admisión de la PAU" value={inputs.uniAcceptsPauAdmission} onChange={v=>set('uniAcceptsPauAdmission',v)} />
                 </div>
               </div>
-              <p className="help mt-3 text-xs text-[var(--muted)] bg-[#f7faf9] border border-[var(--line)] rounded-lg p-3"><Info size={14} className="inline mr-1 -mt-0.5"/>Confírmalo en la universidad/CCAA de destino. Ej.: las públicas de Madrid suelen admitir las 3 fuentes en acceso IB. <strong>La vía PAU no admite PCE ni asignaturas reconocidas del IB.</strong></p>
+              <p className="help mt-3 text-xs text-[var(--muted)] glass-soft rounded-xl p-3"><Info size={14} className="inline mr-1 -mt-0.5"/>Confírmalo en la universidad/CCAA de destino. Ej.: las públicas de Madrid suelen admitir las 3 fuentes en acceso IB. <strong>La vía PAU no admite PCE ni asignaturas reconocidas del IB.</strong></p>
             </Section>
 
             <Section icon={<Calculator size={20}/>} title="2. Bachillerato español y PAU/EBAU" subtitle="Nota media de bachillerato (NMB), fase obligatoria y materias de admisión (voluntarias).">
@@ -214,7 +214,7 @@ export default function App() {
                 <Field label="NMB oficial (opcional)" help="Si la rellenas, sustituye la media de 1º y 2º."><NumInput ariaLabel="Nota media bachillerato oficial" value={inputs.nmbManual} onChange={v=>set('nmbManual',v)} min={0} max={10} step={0.01} placeholder="Vacío = auto" /></Field>
                 <Field label="Fase obligatoria PAU (0–10)" help="Mínimo habitual: 4,00."><NumInput ariaLabel="Nota fase obligatoria PAU" value={inputs.pauObligatoria} onChange={v=>set('pauObligatoria',v)} min={0} max={10} step={0.01} placeholder="Ej. 8,5" /></Field>
               </div>
-              <div className="mt-4 p-3 rounded-xl bg-[#f7faf9] border border-[var(--line)] text-sm flex flex-wrap gap-x-4 gap-y-1">
+              <div className="mt-4 p-3 rounded-xl glass-soft text-sm flex flex-wrap gap-x-4 gap-y-1">
                 <span><span className="text-[var(--muted)]">NMB usada:</span> <strong>{formatNum(r.nmbUsed,2)}</strong></span>
                 <span><span className="text-[var(--muted)]">Acceso PAU (0,6·NMB + 0,4·PAU):</span> <strong>{formatNum(r.pauAccessGrade)}</strong></span>
                 {r.pauAccessMessage && <span className={r.pauAccessOk ? "text-[var(--ok)]" : "text-[var(--danger)]"}>{r.pauAccessMessage}</span>}
@@ -223,12 +223,12 @@ export default function App() {
               <div className="mt-5">
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <h3 className="font-semibold text-base">Materias de la fase de admisión (PAU)</h3>
-                  <button type="button" className="inline-flex items-center gap-1 text-sm text-[var(--brand)] font-medium px-2 py-1 rounded-lg hover:bg-[#eef8f4]" onClick={()=>setInputs(p=>({...p, pauSubjects:[...p.pauSubjects, emptyPauSubject()]}))}><Plus size={16}/>Añadir</button>
+                  <button type="button" className="btn-glass !py-1.5 !px-3 !text-sm !gap-1" onClick={()=>setInputs(p=>({...p, pauSubjects:[...p.pauSubjects, emptyPauSubject()]}))}><Plus size={16}/>Añadir</button>
                 </div>
                 <p className="text-xs text-[var(--muted)] mb-3">Máx. 2 cuentan (las 2 mejores que ponderen). Si marcas “Troncal/modalidad de la fase obligatoria”, cuenta en Opción 1 pero se <strong>excluye de la Opción 3</strong> (y no genera tasa extra de admisión).</p>
                 <div className="space-y-3">
                   {inputs.pauSubjects.map((s, idx) => (
-                    <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-3 rounded-xl bg-[#fbfdfc] border border-[var(--line)]">
+                    <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                       <div className="sm:col-span-4">
                         <label className={labelCls}>Materia</label>
                         <input list="subject-catalog" className={inputCls} value={s.name} placeholder="Ej. Química" onChange={e=>updatePau(s.id,{name:e.target.value})} />
@@ -246,7 +246,7 @@ export default function App() {
                         <Select ariaLabel={`Troncal obligatoria ${idx+1}`} value={s.isObligatoryModality ? 'Sí':'No'} onChange={v=>updatePau(s.id,{isObligatoryModality:v==='Sí'})} options={[{value:'No',label:'No (admisión)'},{value:'Sí',label:'Sí (obligatoria)'}]} />
                       </div>
                       <div className="sm:col-span-1 flex sm:justify-end">
-                        <button type="button" aria-label="Eliminar materia PAU" className="p-2 rounded-lg text-[#a33] hover:bg-red-50" onClick={()=>setInputs(p=>({...p, pauSubjects:p.pauSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
+                        <button type="button" aria-label="Eliminar materia PAU" className="icon-btn" onClick={()=>setInputs(p=>({...p, pauSubjects:p.pauSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
                       </div>
                     </div>
                   ))}
@@ -258,7 +258,7 @@ export default function App() {
               {/* Mobile cards */}
               <div className="mt-4 space-y-3 md:hidden">
                 {inputs.ibSubjects.map((s, idx) => (
-                  <div key={s.id} className="p-3 rounded-xl bg-[#fbfdfc] border border-[var(--line)]">
+                  <div key={s.id} className="p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                     <p className="text-xs font-semibold text-[var(--muted)] mb-2">Materia IB {idx+1}</p>
                     <div className="grid grid-cols-1 gap-2">
                       <div>
@@ -319,12 +319,12 @@ export default function App() {
               </datalist>
               <div className="grid sm:grid-cols-3 gap-4 mt-4">
                 <Field label="Puntos Core (TOK + EE, 0–3)" help="No entran en la nota de acceso, pero sí en el total del Diploma."><NumInput ariaLabel="Puntos core TOK EE" value={inputs.corePoints} onChange={v=>set('corePoints',v)} min={0} max={3} step={1} /></Field>
-                <div className="p-3 rounded-xl bg-[#f7faf9] border border-[var(--line)]">
+                <div className="p-3 rounded-xl glass-soft">
                   <p className="text-xs text-[var(--muted)]">Total IB (informativo, /45)</p>
                   <p className="text-xl font-semibold mt-1">{r.ibTotalPoints ?? '—'}</p>
                   <p className="text-xs text-[var(--muted)] mt-1">{`Distribución: ${inputs.ibSubjects.filter(s=>s.level==='HL').length} HL + ${inputs.ibSubjects.filter(s=>s.level==='SL').length} SL`}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-[#f7faf9] border border-[var(--line)]">
+                <div className="p-3 rounded-xl glass-soft">
                   <p className="text-xs text-[var(--muted)]">Nota de acceso IB (calculada)</p>
                   <p className="text-xl font-semibold mt-1">{formatNum(r.ibAccessGrade)}</p>
                   <p className="text-xs text-[var(--muted)] mt-1">= 3 + media de las 6 (redondeo 3 dec.)</p>
@@ -341,11 +341,11 @@ export default function App() {
             <Section icon={<Scale size={20}/>} title="4. PCE (Pruebas de Competencias Específicas)" subtitle="Solo cuentan en la Opción 3 y solo si tu universidad admite PCE. Máx. 2 cuentan (las 2 mejores).">
               <div className="flex items-center justify-between gap-2 mt-4 mb-2">
                 <p className="text-xs text-[var(--muted)]">Añade las PCE que has hecho o vas a hacer (máx. 6 por convocatoria UNEDasiss).</p>
-                <button type="button" className="inline-flex items-center gap-1 text-sm text-[var(--brand)] font-medium px-2 py-1 rounded-lg hover:bg-[#eef8f4]" onClick={()=>setInputs(p=> p.pceSubjects.length>=6 ? p : ({...p, pceSubjects:[...p.pceSubjects, emptyPceSubject()]}))}><Plus size={16}/>Añadir</button>
+                <button type="button" className="btn-glass !py-1.5 !px-3 !text-sm !gap-1" onClick={()=>setInputs(p=> p.pceSubjects.length>=6 ? p : ({...p, pceSubjects:[...p.pceSubjects, emptyPceSubject()]}))}><Plus size={16}/>Añadir</button>
               </div>
               <div className="space-y-3">
                 {inputs.pceSubjects.map((s, idx) => (
-                  <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-3 rounded-xl bg-[#fbfdfc] border border-[var(--line)]">
+                  <div key={s.id} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-3 rounded-xl bg-white/35 border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                     <div className="sm:col-span-6">
                       <label className={labelCls}>Materia PCE</label>
                       <input list="subject-catalog" className={inputCls} value={s.name} placeholder="Ej. Física" onChange={e=>updatePce(s.id,{name:e.target.value})} />
@@ -359,7 +359,7 @@ export default function App() {
                       <Select ariaLabel={`Ponderación PCE ${idx+1}`} value={s.weight} onChange={v=>updatePce(s.id,{weight:Number(v)})} options={WEIGHT_OPTIONS.map(w=>({value:w,label:w.toLocaleString('es-ES')}))} />
                     </div>
                     <div className="sm:col-span-1 flex sm:justify-end">
-                      <button type="button" aria-label="Eliminar PCE" className="p-2 rounded-lg text-[#a33] hover:bg-red-50" onClick={()=>setInputs(p=>({...p, pceSubjects:p.pceSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
+                      <button type="button" aria-label="Eliminar PCE" className="icon-btn" onClick={()=>setInputs(p=>({...p, pceSubjects:p.pceSubjects.filter(x=>x.id!==s.id)}))}><Trash2 size={18}/></button>
                     </div>
                   </div>
                 ))}
@@ -392,38 +392,38 @@ export default function App() {
             </Section>
 
             <div className="flex flex-wrap gap-3">
-              <button type="button" onClick={copySummary} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--brand)] text-white font-medium hover:brightness-95 shadow-sm">
+              <button type="button" onClick={copySummary} className="btn-primary">
                 <Copy size={16}/>{copied ? '¡Copiado!' : 'Copiar resumen / checklist'}
               </button>
-              <button type="button" onClick={resetAll} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[var(--line)] text-[var(--ink)] font-medium hover:bg-[#f8fbfa]">
+              <button type="button" onClick={resetAll} className="btn-glass">
                 Restablecer ejemplo
               </button>
             </div>
 
             {/* Mobile result summary (visible on small screens above fold of right column) */}
-            <div className="lg:hidden" id="resultado">
+            <div className="lg:hidden scroll-mt-28" id="resultado" data-result-panel>
               <ResultPanel r={r} best={best} />
             </div>
           </div>
 
           {/* RIGHT: result + sidebar */}
           <div className="space-y-5 lg:sticky lg:top-4">
-            <div className="hidden lg:block">
+            <div className="hidden lg:block scroll-mt-28" data-result-panel>
               <ResultPanel r={r} best={best} />
             </div>
 
             <aside className={cardCls + " p-5"} aria-labelledby="otros-proyectos">
               <h2 id="otros-proyectos" className="text-lg font-semibold flex items-center gap-2"><BookOpen size={18} className="text-[var(--brand)]"/>Otros proyectos útiles</h2>
               <ul className="mt-3 space-y-3 text-sm">
-                <li className="p-3 rounded-xl bg-[#f7faf9] border border-[var(--line)]">
+                <li className="p-3 rounded-xl glass-soft">
                   <a className="font-medium text-[var(--brand-2)] hover:underline inline-flex items-center gap-1" href="https://ibcalculator.com/" target="_blank" rel="noopener noreferrer">IB Grade Calculator and Predictor <ExternalLink size={14}/></a>
                   <p className="text-[var(--muted)] mt-1">Calcula/predice tu nota final del Diploma IB (6 asignaturas + TOK/EE) sobre 45.</p>
                 </li>
-                <li className="p-3 rounded-xl bg-[#f7faf9] border border-[var(--line)]">
+                <li className="p-3 rounded-xl glass-soft">
                   <a className="font-medium text-[var(--brand-2)] hover:underline inline-flex items-center gap-1" href="https://github.com/pan-devs/pancalc-tools" target="_blank" rel="noopener noreferrer">PanCalc Tools (pan-devs) <ExternalLink size={14}/></a>
                   <p className="text-[var(--muted)] mt-1">Repositorio open-source con utilidades de cálculo de PanDevs.</p>
                 </li>
-                <li className="p-3 rounded-xl bg-[#f7faf9] border border-[var(--line)]">
+                <li className="p-3 rounded-xl glass-soft">
                   <a className="font-medium text-[var(--brand-2)] hover:underline inline-flex items-center gap-1" href="https://ibpredict.org/" target="_blank" rel="noopener noreferrer">IB Predict <ExternalLink size={14}/></a>
                   <p className="text-[var(--muted)] mt-1">Predictor de notas IB con comparación frente a grade boundaries históricos.</p>
                 </li>
